@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Recipe Card — Chocolate Cake</title>
+
+<style>
+/* ========== Base Reset & Theme (all inline) ========== */
+* { box-sizing: border-box; }
+:root{
+  --bg: #fcfbfa;
+  --surface: #ffffff;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --primary: #6d28d9;
+  --primary-ink: #f5f3ff;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --warn: #ef4444;
+  --shadow: 0 10px 30px rgba(0,0,0,.08);
+  --radius: 18px;
+  --speed: .35s;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';}
+img{max-width:100%;display:block;border-radius: var(--radius);}
+
+.site-header{
+  max-width:1000px;margin:24px auto 8px;padding:0 16px;
+  display:flex; align-items:end; justify-content:space-between; gap:16px;
+}
+.title{margin:0;font-size:clamp(24px,3.5vw,42px);letter-spacing:.5px}
+.meta{color:var(--muted);display:flex;gap:14px;font-size:clamp(14px,2.5vw,16px)}
+
+.card{
+  max-width:1000px;margin:0 auto;padding:16px;
+  background:transparent;
+}
+
+.hero{
+  position:relative;background:var(--surface);padding:12px;border-radius:var(--radius);
+  box-shadow: var(--shadow);
+}
+.hero figure{margin:0;position:relative;overflow:hidden;border-radius: var(--radius);}
+.hero svg{width:100%;height:auto;display:block}
+
+/* Progress bar */
+.progress-wrap{
+  position:absolute; left:12px; right:12px; bottom:12px; height:10px;
+  background:#f3f4f6; border-radius:999px; overflow:hidden;
+}
+.progress-bar{
+  width:0%; height:100%; background:linear-gradient(90deg,var(--primary), var(--accent));
+  transition: width var(--speed) ease;
+}
+
+/* Controls */
+.actions{
+  display:flex; flex-wrap:wrap; gap:10px; margin:14px 2px 18px;
+}
+.btn{
+  border:0; padding:10px 14px; border-radius:14px; cursor:pointer; font-weight:600;
+  background:var(--surface); box-shadow: var(--shadow); color:var(--ink);
+  transition: transform var(--speed) ease, background var(--speed) ease, color var(--speed) ease;
+}
+.btn:hover{ transform: translateY(-2px); }
+.btn:active{ transform: translateY(0); }
+.btn.primary{ background: var(--primary); color: var(--primary-ink); }
+.btn.outline{ background: transparent; border:2px solid #e5e7eb; }
+.btn.ghost{ background: #111827; color: #f9fafb; }
+.btn.warn{ background: var(--warn); color: white; }
+.btn.print{ background: var(--success); color: white; }
+
+/* Layout panels */
+.grid{
+  display:grid; grid-template-columns: 1fr 1fr; gap:16px;
+}
+.panel{
+  background:var(--surface); border-radius:var(--radius); padding:18px; box-shadow: var(--shadow);
+  animation: floatIn .5s ease both;
+}
+.panel h2{ margin: 0 0 10px; }
+
+/* Hover effects */
+.ingredients li, .steps li{
+  padding:8px 10px; border-radius:12px; transition: background var(--speed) ease, transform var(--speed) ease;
+}
+.ingredients li:hover, .steps li:hover{ background:#f3f4f6; transform: translateX(4px); }
+
+/* Active/highlighted step */
+.steps li.active{
+  background: #ede9fe; outline: 2px solid #c4b5fd;
+}
+
+/* Timer display */
+.timer{
+  margin-top:12px; font-weight:700; color:var(--accent); letter-spacing: .5px;
+}
+
+/* Keyframes */
+@keyframes floatIn{
+  from{ opacity:0; transform: translateY(10px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+/* Print styles */
+@media print {
+  .actions, .progress-wrap, .site-footer { display:none !important; }
+  body{ background:white; }
+  .panel{ box-shadow:none; }
+}
+
+/* Responsive */
+@media (max-width: 800px){
+  .grid{ grid-template-columns: 1fr; }
+  .site-header{ flex-direction: column; align-items:flex-start; }
+}
+</style>
+</head>
+
+<body>
+  <header class="site-header">
+    <h1 class="title">🍫 Chocolate Cake</h1>
+    <div class="meta">
+      <span id="prep-time" title="Total preparation time">
+        ⏱️ Prep: <strong>45 min</strong>
+      </span>
+      <span title="Servings">🍽️ Serves: <strong>8</strong></span>
+    </div>
+  </header>
+
+  <main class="card">
+    <!-- HERO with inline SVG image (no external files) -->
+    <section class="hero">
+      <figure aria-label="Chocolate cake illustration">
+        <svg viewBox="0 0 1200 700" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="title">Chocolate Cake</title>
+          <desc id="desc">Stylized illustration of a chocolate cake</desc>
+          <defs>
+            <linearGradient id="bg" x1="0" x2="1">
+              <stop offset="0%" stop-color="#fff7ed"/>
+              <stop offset="100%" stop-color="#f3e8ff"/>
+            </linearGradient>
+            <linearGradient id="choc" x1="0" x2="1">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#7c2d12"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="700" fill="url(#bg)"/>
+          <ellipse cx="600" cy="560" rx="320" ry="30" fill="#e5e7eb" />
+          <ellipse cx="600" cy="360" rx="90" ry="85" fill="#d4a373"/>
+          <rect x="510" y="330" width="180" height="100" rx="18" fill="#a16207"/>
+          <rect x="470" y="420" width="260" height="90" rx="20" fill="url(#choc)"/>
+          <circle cx="600" cy="300" r="12" fill="#7c3aed"/>
+          <circle cx="570" cy="305" r="8" fill="#f59e0b"/>
+          <circle cx="630" cy="305" r="8" fill="#10b981"/>
+          <text x="600" y="640" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto" font-size="42" fill="#4b5563">Chocolate Cake</text>
+        </svg>
+      </figure>
+
+      <!-- Animated progress bar -->
+      <div class="progress-wrap" aria-label="Progress through steps">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="actions">
+      <button id="btn-toggle-ingredients" class="btn">Show Ingredients</button>
+      <button id="btn-toggle-steps" class="btn outline">Show Steps</button>
+      <button id="btn-start" class="btn primary">Start Cooking</button>
+      <button id="btn-next" class="btn ghost" disabled>Next Step →</button>
+      <button id="btn-reset" class="btn warn" disabled>Reset</button>
+    </section>
+
+    <!-- Content -->
+    <section class="grid">
+      <article class="panel" id="ingredients" hidden>
+        <h2>Ingredients</h2>
+        <ul class="ingredients">
+          <li>1½ cups all-purpose flour</li>
+          <li>1 cup sugar</li>
+          <li>½ cup cocoa powder</li>
+          <li>1 tsp baking soda</li>
+          <li>½ tsp salt</li>
+          <li>1 cup warm water</li>
+          <li>⅓ cup vegetable oil</li>
+          <li>1 tsp vanilla extract</li>
+          <li>1 tsp vinegar (white or apple cider)</li>
+        </ul>
+      </article>
+
+      <article class="panel" id="steps" hidden>
+        <h2>Steps</h2>
+        <ol class="steps" id="steps-list">
+          <li>Preheat oven to 180°C (350°F). Grease a cake tin.</li>
+          <li>Whisk flour, sugar, cocoa, baking soda, and salt.</li>
+          <li>Stir in water, oil, vanilla, and vinegar until smooth.</li>
+          <li>Pour batter into the tin and smooth the top.</li>
+          <li>Bake 30–35 minutes until a toothpick comes out clean.</li>
+          <li>Cool completely; slice and serve. Enjoy!</li>
+        </ol>
+        <p class="timer" id="timer" aria-live="polite" hidden>
+          Timer: <span id="time-left">45:00</span>
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer" style="max-width:1000px;margin:10px auto 40px;padding:0 16px; display:flex; align-items:center; gap:12px;">
+    <button class="btn print" onclick="window.print()">🖨️ Print Recipe</button>
+    <p style="margin:0;color:var(--muted)">Made with ♥ for your assignment. Responsive + animated.</p>
+  </footer>
+
+<script>
+/* === Interactive Recipe Card (all inline JS) === */
+const btnToggleIngredients = document.getElementById('btn-toggle-ingredients');
+const btnToggleSteps = document.getElementById('btn-toggle-steps');
+const btnStart = document.getElementById('btn-start');
+const btnNext = document.getElementById('btn-next');
+const btnReset = document.getElementById('btn-reset');
+
+const ingredientsEl = document.getElementById('ingredients');
+const stepsEl = document.getElementById('steps');
+const stepsList = document.getElementById('steps-list');
+const progressBar = document.getElementById('progress-bar');
+const timerWrap = document.getElementById('timer');
+const timeLeftEl = document.getElementById('time-left');
+
+// Config
+const totalPrepMinutes = 45;
+const steps = Array.from(stepsList.querySelectorAll('li'));
+let current = -1;
+let timerInterval = null;
+let timeLeft = totalPrepMinutes * 60;
+
+// --- Helpers ---
+function toggleSection(sectionEl, btn, labels = {show: 'Show', hide: 'Hide'}){
+  const isHidden = sectionEl.hasAttribute('hidden');
+  if(isHidden){
+    sectionEl.removeAttribute('hidden');
+    btn.textContent = btn.textContent.replace(labels.show, labels.hide);
+  }else{
+    sectionEl.setAttribute('hidden', '');
+    btn.textContent = btn.textContent.replace(labels.hide, labels.show);
+  }
+}
+
+function setProgressByStep(idx){
+  const pct = Math.max(0, Math.min(100, Math.round(((idx + 1) / steps.length) * 100)));
+  progressBar.style.width = pct + '%';
+}
+
+function highlightStep(idx){
+  steps.forEach(li => li.classList.remove('active'));
+  if(idx >= 0 && idx < steps.length){
+    steps[idx].classList.add('active');
+    steps[idx].scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  setProgressByStep(idx);
+  btnNext.disabled = idx >= steps.length - 1;
+  btnReset.disabled = idx < 0;
+}
+
+function formatSeconds(s){
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function startTimer(){
+  timerWrap.hidden = false;
+  clearInterval(timerInterval);
+  timeLeft = totalPrepMinutes * 60;
+  timeLeftEl.textContent = formatSeconds(timeLeft);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timeLeftEl.textContent = formatSeconds(Math.max(0, timeLeft));
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      timerInterval = null;
+      // fun little pulse
+      timerWrap.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}], {duration: 600, iterations: 3});
+    }
+  }, 1000);
+}
+
+function resetFlow(){
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerWrap.hidden = true;
+  current = -1;
+  highlightStep(current);
+  progressBar.style.width = '0%';
+  btnNext.disabled = true;
+  btnReset.disabled = true;
+}
+
+// --- Events ---
+btnToggleIngredients.addEventListener('click', () => {
+  toggleSection(ingredientsEl, btnToggleIngredients, {show: 'Show Ingredients', hide: 'Hide Ingredients'});
+});
+
+btnToggleSteps.addEventListener('click', () => {
+  toggleSection(stepsEl, btnToggleSteps, {show: 'Show Steps', hide: 'Hide Steps'});
+});
+
+btnStart.addEventListener('click', () => {
+  // Ensure sections visible for flow
+  if(ingredientsEl.hasAttribute('hidden')) btnToggleIngredients.click();
+  if(stepsEl.hasAttribute('hidden')) btnToggleSteps.click();
+
+  current = 0;
+  highlightStep(current);
+  startTimer();
+});
+
+btnNext.addEventListener('click', () => {
+  if(current < steps.length - 1){
+    current++;
+    highlightStep(current);
+    if(current === steps.length - 1){
+      // celebration animation on progress bar
+      progressBar.animate(
+        [{filter:'brightness(1)'}, {filter:'brightness(1.5)'}, {filter:'brightness(1)'}],
+        {duration: 800, iterations: 2}
+      );
+    }
+  }
+});
+
+btnReset.addEventListener('click', resetFlow);
+
+// Accessibility: keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if(e.key.toLowerCase() === 'n' && !btnNext.disabled) btnNext.click();
+  if(e.key.toLowerCase() === 'r' && !btnReset.disabled) btnReset.click();
+  if(e.key.toLowerCase() === 's') btnStart.click();
+});
+</script>
+</body>
+</html>
